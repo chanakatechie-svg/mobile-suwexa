@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import AlertErrorIcon from "../../../../assets/icons/alert-error.svg";
@@ -67,7 +67,7 @@ export default function ProfileStep({
     gender?: string;
     dob?: string;
   }>({});
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const handleSubmit = () => {
     const next: typeof errors = {};
@@ -109,11 +109,7 @@ export default function ProfileStep({
       scrollRef={scrollRef}
       raisedFooter
       footer={
-        <Button
-          text={t.saveProfile}
-          onPress={handleSubmit}
-          loading={loading}
-        />
+        <Button text={t.saveProfile} onPress={handleSubmit} loading={loading} />
       }
     >
       <View className="gap-1.5">
@@ -137,7 +133,8 @@ export default function ProfileStep({
           value={name}
           onChangeText={(v) => {
             setName(v);
-            if (errors.name && v.trim()) setErrors((e) => ({ ...e, name: undefined }));
+            if (errors.name && v.trim())
+              setErrors((e) => ({ ...e, name: undefined }));
           }}
           placeholder={t.fullNamePlaceholder}
           error={errors.name}

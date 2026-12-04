@@ -1,5 +1,5 @@
 import { ScrollView, View } from "react-native";
-import type { ReactNode, RefObject } from "react";
+import type { ComponentRef, ReactNode, RefObject } from "react";
 
 /**
  * One full screen of the design: scrolling content (24 side padding, 24 gap)
@@ -18,7 +18,7 @@ export default function StepLayout({
   footer?: ReactNode;
   raisedFooter?: boolean;
   /** Lets a form scroll back to its error summary. */
-  scrollRef?: RefObject<ScrollView | null>;
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
 }) {
   return (
     <View className="flex-1">

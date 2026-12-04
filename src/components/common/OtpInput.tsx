@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { TextInput, View } from "react-native";
 
 interface OtpInputProps {
@@ -37,14 +37,15 @@ export default function OtpInput({
   error = false,
   success = false,
 }: OtpInputProps) {
-  const refs = useRef<(TextInput | null)[]>([]);
+  const refs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
 
   /** OTP / Digit states from the design: error, success, active, filled, empty. */
   const boxStyle = (i: number) => {
     if (error) return "border-danger bg-danger-soft text-danger";
     if (success) return "border-primary bg-primary-soft text-primary";
-    if (focusedIndex === i && !disabled) return "border-primary bg-surface text-ink";
+    if (focusedIndex === i && !disabled)
+      return "border-primary bg-surface text-ink";
     if (value[i]) return "border-ink-subtle bg-surface text-ink";
     return "border-line bg-surface text-ink";
   };
