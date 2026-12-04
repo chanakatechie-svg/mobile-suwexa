@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, Switch, View } from "react-native";
+import { useState } from "react";
+import { Modal, Pressable, ScrollView, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAppSelector } from "../../store/hooks";
 import { useReminders } from "../../features/reminders/useReminders";
@@ -21,14 +22,80 @@ import {
 import Button from "../../components/ui/Button";
 import { BackButton } from "../../components/ui/Blocks";
 import { Skeleton } from "../../components/ui/Skeleton";
+import toast from "../../utils/toast";
+import InfoPrimaryIcon from "../../../assets/icons/info-primary.svg";
 
-/** Three chips: Gentle / Alert / Alarm. */
+/**
+ * Explains Gentle / Alert / Alarm, and lets the patient hear & feel each one
+ * with "Try it" (fires a sample notification in ~2s). The demo matters: words
+ * like "loud" or "bypasses Do Not Disturb" only land once you experience them.
+ */
+function AlertStyleInfoSheet({
+  visible,
+  onClose,
+  onTry,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onTry: (style: AlertStyle) => void;
+}) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <Pressable className="flex-1 justify-end bg-black/40" onPress={onClose}>
+        <Pressable
+          className="max-h-[80%] rounded-t-2xl bg-white pb-6"
+          onPress={() => {}}
+        >
+          <View className="border-b border-line px-5 py-4">
+            <BodyStrong>How reminders alert you</BodyStrong>
+            <Caption>
+              Tap "Try it" to hear and feel each one. Lock your phone first to
+              get the full effect.
+            </Caption>
+          </View>
+          <ScrollView className="px-5 py-3">
+            <View className="gap-3">
+              {ALERT_STYLES.map((s) => (
+                <View
+                  key={s.value}
+                  className="gap-2 rounded-2xl border border-line p-4"
+                >
+                  <View className="flex-row items-center justify-between">
+                    <BodyStrong>{s.label}</BodyStrong>
+                    <Pressable
+                      onPress={() => onTry(s.value)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Try the ${s.label} alert`}
+                      className="rounded-full border border-primary bg-primary-soft px-3.5 py-1.5"
+                    >
+                      <Label>Try it</Label>
+                    </Pressable>
+                  </View>
+                  <Body>{s.detail}</Body>
+                </View>
+              ))}
+            </View>
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+/** Three chips: Gentle / Alert / Alarm, with an info button for an explainer. */
 function AlertStylePicker({
   value,
   onChange,
+  onInfo,
 }: {
   value: AlertStyle;
   onChange: (s: AlertStyle) => void;
+  onInfo?: () => void;
 }) {
   return (
     <View className="gap-2">
@@ -52,7 +119,21 @@ function AlertStylePicker({
           );
         })}
       </View>
-      <Caption>{ALERT_STYLES.find((s) => s.value === value)?.hint}</Caption>
+      <View className="flex-row items-center justify-between gap-2">
+        <Caption>{ALERT_STYLES.find((s) => s.value === value)?.hint}</Caption>
+        {onInfo && (
+          <Pressable
+            onPress={onInfo}
+            accessibilityRole="button"
+            accessibilityLabel="What do Gentle, Alert and Alarm mean?"
+            hitSlop={8}
+            className="flex-row items-center gap-1"
+          >
+            <InfoPrimaryIcon width={15} height={15} />
+            <Label>What's this?</Label>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -132,11 +213,23 @@ export default function RemindersScreen({ onBack }: { onBack: () => void }) {
     prefs,
     courses,
     requestPermission,
+    previewAlert,
     setGlobalEnabled,
     setGlobalAlertStyle,
     setCourseEnabled,
     setCourseAlertStyle,
   } = useReminders(token, patientId);
+
+  const [infoOpen, setInfoOpen] = useState(false);
+
+  const handleTry = async (style: AlertStyle) => {
+    const ok = await previewAlert(style);
+    if (ok) {
+      toast.success("Watch for the reminder in a moment");
+    } else {
+      toast.error("Turn on notifications to try this");
+    }
+  };
 
   const schedulable = courses.filter((c) => c.schedulable || c.asNeeded);
 
@@ -191,6 +284,7 @@ export default function RemindersScreen({ onBack }: { onBack: () => void }) {
             <AlertStylePicker
               value={prefs.alertStyle}
               onChange={setGlobalAlertStyle}
+              onInfo={() => setInfoOpen(true)}
             />
           </View>
         )}
@@ -245,6 +339,12 @@ export default function RemindersScreen({ onBack }: { onBack: () => void }) {
           screen again to set them up.
         </Caption>
       </ScrollView>
+
+      <AlertStyleInfoSheet
+        visible={infoOpen}
+        onClose={() => setInfoOpen(false)}
+        onTry={handleTry}
+      />
     </SafeAreaView>
   );
 }

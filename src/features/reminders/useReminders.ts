@@ -81,16 +81,15 @@ async function ensureAndroidChannels() {
  * Android the alert strength is carried by the channel (set on the trigger);
  * on iOS by the interruption level + sound on the content.
  */
-function contentFor(dose: PlannedDose): {
-  content: Notifications.NotificationContentInput;
-  channelId?: string;
-} {
-  const base = {
-    title: dose.title,
-    body: dose.body || "Time for your medication.",
-  };
+/** The platform content + Android channel for a given alert style and text. */
+function contentForStyle(
+  style: AlertStyle,
+  title: string,
+  body: string,
+): { content: Notifications.NotificationContentInput; channelId?: string } {
+  const base = { title, body: body || "Time for your medication." };
   if (Platform.OS === "android") {
-    return { content: base, channelId: CHANNEL[dose.alertStyle] };
+    return { content: base, channelId: CHANNEL[style] };
   }
   // iOS: interruption level + sound. 'critical' needs a special Apple
   // entitlement, so the loudest we can ship without one is 'timeSensitive'
@@ -103,7 +102,11 @@ function contentFor(dose: PlannedDose): {
     alert: { interruptionLevel: "timeSensitive", sound: "default" },
     alarm: { interruptionLevel: "timeSensitive", sound: "defaultRingtone" },
   };
-  return { content: { ...base, ...ios[dose.alertStyle] } };
+  return { content: { ...base, ...ios[style] } };
+}
+
+function contentFor(dose: PlannedDose) {
+  return contentForStyle(dose.alertStyle, dose.title, dose.body);
 }
 
 export function useReminders(token: string | null, patientId: string | null) {
@@ -174,6 +177,40 @@ export function useReminders(token: string | null, patientId: string | null) {
     setPermission(res.granted ? "granted" : "denied");
     return res.granted;
   }, []);
+
+  /**
+   * Fire a one-off sample notification a couple of seconds out, so the patient
+   * can hear and feel what a given alert style does before choosing it. Uses
+   * the exact same channel/content as a real reminder. Asks for permission if
+   * it isn't granted yet. Returns false if permission was refused.
+   */
+  const previewAlert = useCallback(
+    async (style: AlertStyle): Promise<boolean> => {
+      let granted = permission === "granted";
+      if (!granted) {
+        const res = await Notifications.requestPermissionsAsync();
+        granted = res.granted;
+        setPermission(granted ? "granted" : "denied");
+      }
+      if (!granted) return false;
+      await ensureAndroidChannels();
+      const { content, channelId } = contentForStyle(
+        style,
+        "Reminder preview",
+        "This is how an alert will reach you.",
+      );
+      await Notifications.scheduleNotificationAsync({
+        content,
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds: 2,
+          ...(channelId ? { channelId } : {}),
+        },
+      }).catch(() => {});
+      return true;
+    },
+    [permission],
+  );
 
   const persist = useCallback(
     (next: ReminderPrefs) => {
@@ -247,6 +284,7 @@ export function useReminders(token: string | null, patientId: string | null) {
     prefs,
     courses: activeCourses(courses),
     requestPermission,
+    previewAlert,
     setGlobalEnabled,
     setGlobalAlertStyle,
     setCourseEnabled,

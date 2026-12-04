@@ -80,14 +80,31 @@ export type AlertStyle = "gentle" | "alert" | "alarm";
 export const ALERT_STYLES: {
   value: AlertStyle;
   label: string;
+  /** One-line hint under the picker. */
   hint: string;
+  /** Fuller description for the info sheet. */
+  detail: string;
 }[] = [
-  { value: "gentle", label: "Gentle", hint: "A normal notification." },
-  { value: "alert", label: "Alert", hint: "Loud sound and strong buzz." },
+  {
+    value: "gentle",
+    label: "Gentle",
+    hint: "A normal notification.",
+    detail:
+      "A normal reminder with the usual notification sound. Good for medicine you rarely miss, or if you check your phone often.",
+  },
+  {
+    value: "alert",
+    label: "Alert",
+    hint: "Loud sound and strong buzz.",
+    detail:
+      "A louder sound and a strong vibration that stands out. It will show even when your phone is in your pocket. A good default.",
+  },
   {
     value: "alarm",
     label: "Alarm",
-    hint: "Rings like an alarm, even on silent / Do Not Disturb.",
+    hint: "Rings like an alarm, even on silent.",
+    detail:
+      "Rings like a real alarm with a long vibration, and still sounds even when your phone is on silent or Do Not Disturb. Best for medicine you must not miss.",
   },
 ];
 
