@@ -25,7 +25,7 @@ import { loadToken } from "./src/store/storage/secureStorage";
 function Splash() {
   return (
     <View className="flex-1 items-center justify-center bg-canvas">
-      <ActivityIndicator size="large" color="#23824a" />
+      <ActivityIndicator size="large" color="#198079" />
     </View>
   );
 }

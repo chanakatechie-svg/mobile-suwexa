@@ -11,6 +11,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import LogoSmIcon from "../../../assets/icons/logo-sm.svg";
 import LogoutIcon from "../../../assets/icons/logout.svg";
 import UserPrimaryIcon from "../../../assets/icons/user-primary.svg";
+import ClockWarningIcon from "../../../assets/icons/clock-warning.svg";
+import ChevronRightIcon from "../../../assets/icons/chevron-right.svg";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import {
   fetchMyAccounts,
@@ -22,6 +24,8 @@ import {
 import type { PatientProfile } from "../../store/features/patientAuthSlice";
 import { usePortalLanguage } from "../../hooks/usePortalLanguage";
 import AccountSwitcher from "../../components/common/AccountSwitcher";
+import RemindersScreen from "./RemindersScreen";
+import { Skeleton, SkeletonLines } from "../../components/ui/Skeleton";
 import { BadgeVerified, Chip } from "../../components/ui/Blocks";
 import {
   BodyStrong,
@@ -113,6 +117,7 @@ export default function DashboardScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [showReminders, setShowReminders] = useState(false);
   // Bumped on pull-to-refresh so the letters list re-reads too.
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -175,6 +180,10 @@ export default function DashboardScreen() {
 
   const pct = profile ? completion(profile) : 0;
 
+  if (showReminders) {
+    return <RemindersScreen onBack={() => setShowReminders(false)} />;
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={["top", "bottom"]}>
       {/* ── App bar ──────────────────────────────────────────────────── */}
@@ -216,8 +225,24 @@ export default function DashboardScreen() {
       >
         {profileLoading && !profile ? (
           <>
-            <View className="h-60 rounded-[20px] bg-line" />
-            <View className="h-64 rounded-[20px] bg-line" />
+            {/* Profile card skeleton — mirrors the real card's shape */}
+            <View className="gap-4 rounded-[20px] border border-line bg-surface p-5">
+              <View className="flex-row items-center gap-3.5">
+                <Skeleton width={64} height={64} radius={32} />
+                <View className="flex-1 gap-2">
+                  <Skeleton height={18} width="70%" radius={6} />
+                  <Skeleton height={12} width="40%" radius={6} />
+                  <Skeleton height={12} width="55%" radius={6} />
+                </View>
+              </View>
+              <Skeleton height={56} radius={14} />
+            </View>
+            {/* A couple of list cards */}
+            <Skeleton height={88} radius={20} />
+            <View className="gap-3 rounded-[20px] border border-line bg-surface p-5">
+              <Skeleton height={14} width="45%" radius={6} />
+              <SkeletonLines lines={3} />
+            </View>
           </>
         ) : profile ? (
           <>
@@ -261,6 +286,24 @@ export default function DashboardScreen() {
                 </View>
               )}
             </View>
+
+            {/* ── Medication reminders ─────────────────────────────── */}
+            <Pressable
+              onPress={() => setShowReminders(true)}
+              accessibilityRole="button"
+              className="flex-row items-center gap-3.5 rounded-[20px] border border-primary-line bg-primary-soft p-5"
+            >
+              <View className="h-11 w-11 items-center justify-center rounded-[14px] bg-surface">
+                <ClockWarningIcon />
+              </View>
+              <View className="flex-1">
+                <BodyStrong>Medication reminders</BodyStrong>
+                <Caption>
+                  Get reminded to take your prescribed medicine.
+                </Caption>
+              </View>
+              <ChevronRightIcon />
+            </Pressable>
 
             {/* ── Referral letters from the doctor, while they can be opened ── */}
             {token ? (

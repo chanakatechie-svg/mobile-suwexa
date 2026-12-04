@@ -9,6 +9,7 @@ import {
 
 import type { MyAccount } from "../../store/features/patientAuthSlice";
 import type { PortalStrings } from "../../i18n";
+import { Skeleton } from "../ui/Skeleton";
 
 interface AccountSwitcherProps {
   visible: boolean;
@@ -64,8 +65,19 @@ export default function AccountSwitcher({
           </View>
 
           {loading ? (
-            <View className="items-center py-8">
-              <ActivityIndicator color="#198079" />
+            <View className="gap-2 px-5 py-3">
+              {[0, 1, 2].map((i) => (
+                <View
+                  key={i}
+                  className="flex-row items-center gap-3 rounded-xl border border-line px-4 py-3.5"
+                >
+                  <Skeleton width={40} height={40} radius={20} />
+                  <View className="flex-1 gap-2">
+                    <Skeleton height={14} width="60%" radius={6} />
+                    <Skeleton height={11} width="40%" radius={6} />
+                  </View>
+                </View>
+              ))}
             </View>
           ) : (
             <ScrollView className="px-5 py-3">

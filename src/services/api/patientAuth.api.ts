@@ -74,6 +74,13 @@ export const patientAuthApi = {
       { headers: { Authorization: `Bearer ${token}` } },
     ),
 
+  // Own procedures (prescriptions) — feeds the medication reminders feature.
+  // Paginated; a large limit fetches the lot for on-device scheduling.
+  getMyProcedures: (token: string, limit = 100) =>
+    PatientClient.get(`/patient-auth/profile/me/procedures?limit=${limit}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+
   // Public — resolve a ?clinic= link code to the clinic's display name.
   // 404 means unknown/inactive code (the login link is unusable).
   resolveClinic: (code: string) =>

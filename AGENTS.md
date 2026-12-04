@@ -80,6 +80,8 @@ component type.
 - `src/components/` — `ui/` (primitives) and `common/`.
 - `src/store/` — Redux Toolkit; secure token storage middleware.
 - `src/i18n/` — the app is localized (keep new strings translatable).
+- `docs/` — feature specs/plans (e.g. `docs/medication-reminders.feature.md`).
+  Read the relevant spec before building that feature.
 
 ## Before you finish
 
