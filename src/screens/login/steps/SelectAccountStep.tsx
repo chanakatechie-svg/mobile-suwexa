@@ -114,7 +114,9 @@ export default function SelectAccountStep({
               onPress={() => onSelect(a.patientId)}
               disabled={loading}
               trailing={
-                !a.isOnboarded ? <IncompleteTag label={t.incomplete} /> : undefined
+                !a.isOnboarded ? (
+                  <IncompleteTag label={t.incomplete} />
+                ) : undefined
               }
             />
           ))}
@@ -136,7 +138,7 @@ export default function SelectAccountStep({
       )}
 
       {error && <FieldError message={error} />}
-      {loading && <ActivityIndicator color="#23824a" />}
+      {loading && <ActivityIndicator color="#198079" />}
     </StepLayout>
   );
 }

@@ -63,7 +63,7 @@ export default function Button({
     >
       {loading && (
         <ActivityIndicator
-          color={variant === "primary" ? "#ffffff" : "#23824a"}
+          color={variant === "primary" ? "#ffffff" : "#198079"}
         />
       )}
       {(!loading || loadingText) && (

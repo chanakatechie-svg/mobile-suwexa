@@ -27,7 +27,7 @@ export function BrandHeader({
       <View
         className="h-12 w-12 items-center justify-center rounded-[14px] bg-brand"
         style={{
-          shadowColor: "#4db04f",
+          shadowColor: "#198079",
           shadowOffset: { width: 0, height: 6 },
           shadowOpacity: 0.35,
           shadowRadius: 8,
@@ -78,10 +78,14 @@ export function Notice({
   return (
     <View
       className={`flex-row items-start gap-2.5 rounded-xl border px-3.5 py-3 ${
-        info ? "border-primary-line bg-primary-soft" : "border-warning-line bg-warning-soft"
+        info
+          ? "border-primary-line bg-primary-soft"
+          : "border-warning-line bg-warning-soft"
       }`}
     >
-      <View className="pt-px">{info ? <InfoPrimaryIcon /> : <ClockWarningIcon />}</View>
+      <View className="pt-px">
+        {info ? <InfoPrimaryIcon /> : <ClockWarningIcon />}
+      </View>
       <Text
         className={`flex-1 font-inter-medium text-[14px] leading-[20px] ${
           info ? "text-primary" : "text-warning"
@@ -94,7 +98,13 @@ export function Notice({
 }
 
 /** "Signing in to <clinic>" — the clinic fixed by the portal link. */
-export function ClinicChip({ label, clinic }: { label: string; clinic: string }) {
+export function ClinicChip({
+  label,
+  clinic,
+}: {
+  label: string;
+  clinic: string;
+}) {
   return (
     <View className="flex-row items-center gap-3 rounded-[14px] border border-primary-line bg-primary-soft px-3.5 py-3">
       <View className="h-9 w-9 items-center justify-center rounded-[10px] bg-surface">

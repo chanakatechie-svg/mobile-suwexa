@@ -97,7 +97,7 @@ function LetterSheet({
   letter: ReferralLetter;
   watermark: string | null;
 }) {
-  const accent = letter.themeColor || "#1dbf73";
+  const accent = letter.themeColor || "#198079";
   return (
     <View className="overflow-hidden rounded-[16px] border border-line bg-white">
       <View

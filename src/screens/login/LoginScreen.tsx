@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import {
@@ -55,13 +56,24 @@ type Step = "phone" | "otp" | "select-account" | "selectClinic" | "profile";
 // Fallbacks if the public catalog endpoint is unreachable. The fields are
 // creatable, so patients can still add their own.
 const FALLBACK_PHX: Option[] = [
-  "Hypertension", "Diabetes", "Asthma", "Heart Disease",
-  "Thyroid Disorder", "High Cholesterol", "Kidney Disease", "Epilepsy",
+  "Hypertension",
+  "Diabetes",
+  "Asthma",
+  "Heart Disease",
+  "Thyroid Disorder",
+  "High Cholesterol",
+  "Kidney Disease",
+  "Epilepsy",
 ].map((v) => ({ label: v, value: v }));
 
 const FALLBACK_ALLERGIES: Option[] = [
-  "Penicillin", "Sulfa drugs", "Aspirin", "NSAIDs",
-  "Peanuts", "Latex", "Iodine",
+  "Penicillin",
+  "Sulfa drugs",
+  "Aspirin",
+  "NSAIDs",
+  "Peanuts",
+  "Latex",
+  "Iodine",
 ].map((v) => ({ label: v, value: v }));
 
 export default function LoginScreen() {
@@ -323,14 +335,21 @@ export default function LoginScreen() {
     }
     if (s.phoneToken && !s.selectAccountLoading && !autoSelectedRef.current) {
       const autoClinicId =
-        clinicParam.clinicId ?? (s.clinics.length === 1 ? s.clinics[0].id : null);
+        clinicParam.clinicId ??
+        (s.clinics.length === 1 ? s.clinics[0].id : null);
       if (autoClinicId) {
         autoSelectedRef.current = true;
         handleSelectAccount("NEW", autoClinicId);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, s.clinics, s.phoneToken, s.selectAccountLoading, clinicParam.clinicId]);
+  }, [
+    step,
+    s.clinics,
+    s.phoneToken,
+    s.selectAccountLoading,
+    clinicParam.clinicId,
+  ]);
 
   const handleCompleteProfile = async (payload: Record<string, unknown>) => {
     if (!s.token) return;
@@ -370,7 +389,14 @@ export default function LoginScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <SafeAreaView className="flex-1 bg-canvas" edges={["top", "bottom"]}>
+      {/* Soft brand-teal wash at the top, fading into the canvas — gives the
+          glass surfaces something to sit over, like modern iOS screens. */}
+      <LinearGradient
+        colors={["#e7fbfa", "#f6f8fa"]}
+        locations={[0, 0.5]}
+        style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+      />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}

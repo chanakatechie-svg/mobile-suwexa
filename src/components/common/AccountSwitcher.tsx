@@ -65,7 +65,7 @@ export default function AccountSwitcher({
 
           {loading ? (
             <View className="items-center py-8">
-              <ActivityIndicator color="#1aac68" />
+              <ActivityIndicator color="#198079" />
             </View>
           ) : (
             <ScrollView className="px-5 py-3">
@@ -127,7 +127,7 @@ export default function AccountSwitcher({
 
               {switching && (
                 <View className="mt-3 items-center">
-                  <ActivityIndicator color="#1aac68" />
+                  <ActivityIndicator color="#198079" />
                 </View>
               )}
             </ScrollView>

@@ -70,7 +70,7 @@ export default function SelectClinicStep({
 
       {error && <FieldError message={error} />}
       {(loading || clinics.length <= 1) && (
-        <ActivityIndicator color="#23824a" />
+        <ActivityIndicator color="#198079" />
       )}
     </StepLayout>
   );
